@@ -1,5 +1,26 @@
-# 设置控制台编码为 UTF-8
+﻿# 设置控制台编码为 UTF-8
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+function Ensure-Admin {
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        Write-Host "==========================================" -ForegroundColor Yellow
+        Write-Host " [提示] 检测到当前未经管理员权限运行。" -ForegroundColor Yellow
+        Write-Host " 正在尝试申请管理员权限，请在 UAC 弹窗中选择“是”..." -ForegroundColor Yellow
+        Write-Host "==========================================" -ForegroundColor Yellow
+        try {
+            Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File '$PSCommandPath'" -Verb RunAs
+        } catch {
+            Write-Host "`n[错误] 申请管理员权限失败，请手动右键以管理员身份运行！" -ForegroundColor Red
+            Read-Host "按回车键退出..."
+        }
+        exit
+    }
+}
+
+Ensure-Admin
+
 
 function Show-Menu {
     Clear-Host
